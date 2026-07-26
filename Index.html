@@ -1,0 +1,584 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Happy Birthday Navya ❤️ | A Magical Journey From Tejasri</title>
+    <style>
+        /* CSS RESET & VARIABLES */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            --primary-pink: #ff6b8b;
+            --secondary-purple: #8a2be2;
+            --accent-gold: #ffd700;
+            --soft-white: #ffffff;
+            --soft-blue: #a8dadc;
+            --bg-dark: #0f051d;
+            --glass-bg: rgba(255, 255, 255, 0.08);
+            --glass-border: rgba(255, 255, 255, 0.18);
+            --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow-x: hidden;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--soft-white);
+            position: relative;
+        }
+
+        /* CANVAS BACKGROUND */
+        #particleCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* SCREEN MANAGEMENT */
+        .screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 1s ease-in-out;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .screen.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* GLASSMORPHISM CARD */
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            box-shadow: var(--glass-shadow);
+            padding: 30px;
+            max-width: 600px;
+            width: 100%;
+            text-align: center;
+            position: relative;
+            z-index: 11;
+            margin: auto;
+        }
+
+        /* TYPOGRAPHY & BUTTONS */
+        h1, h2, h3 {
+            background: linear-gradient(135deg, var(--primary-pink), var(--accent-gold));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 15px;
+        }
+
+        p {
+            line-height: 1.6;
+            margin-bottom: 20px;
+            font-size: 1.05rem;
+            color: #e0e0e0;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--primary-pink), var(--secondary-purple));
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(255, 107, 139, 0.4);
+            transition: all 0.3s ease;
+            margin: 10px 5px;
+            display: inline-block;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px) scale(1.03);
+            box-shadow: 0 6px 20px rgba(255, 107, 139, 0.6);
+        }
+
+        .btn:active {
+            transform: translateY(1px);
+        }
+
+        /* PASSWORD SCREEN */
+        .lock-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            animation: pulse 2s infinite;
+        }
+
+        .input-group {
+            position: relative;
+            margin: 20px 0;
+            width: 100%;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px 45px 12px 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--glass-border);
+            border-radius: 25px;
+            color: white;
+            font-size: 1rem;
+            outline: none;
+            text-align: center;
+        }
+
+        .input-group .toggle-pwd {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+
+        .shake {
+            animation: shake 0.5s ease-in-out;
+            border-color: #ff4d4d !important;
+            box-shadow: 0 0 10px #ff4d4d !important;
+        }
+
+        /* COUNTDOWN SCREEN */
+        .countdown-num {
+            font-size: 6rem;
+            font-weight: bold;
+            color: var(--accent-gold);
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.8);
+            animation: popIn 0.8s ease-in-out;
+        }
+
+        /* JOURNEY / MAIN SCREEN LAYOUT */
+        #journeyScreen {
+            justify-content: flex-start;
+            padding-top: 40px;
+            padding-bottom: 80px;
+        }
+
+        .journey-container {
+            width: 100%;
+            max-width: 800px;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+            z-index: 12;
+        }
+
+        .journey-step {
+            display: none;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease;
+        }
+
+        .journey-step.active-step {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .journey-step.completed {
+            display: block;
+            opacity: 0.7;
+            transform: scale(0.98);
+        }
+
+        /* INTERACTIVE MINI-GAMES & COMPONENTS */
+        /* Balloons */
+        .balloon-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(60px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .balloon {
+            width: 50px;
+            height: 65px;
+            background: var(--primary-pink);
+            border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+            margin: 0 auto;
+            cursor: pointer;
+            position: relative;
+            transition: transform 0.2s;
+        }
+        .balloon::after {
+            content: "";
+            position: absolute;
+            bottom: -8px;
+            left: 22px;
+            border-left: 3px solid transparent;
+            border-right: 3px solid transparent;
+            border-bottom: 8px solid var(--primary-pink);
+        }
+        .balloon:hover { transform: scale(1.1); }
+
+        /* Gift Hunt */
+        .gift-container {
+            position: relative;
+            height: 200px;
+            border: 1px dashed var(--glass-border);
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 15px 0;
+        }
+        .hidden-gift {
+            position: absolute;
+            font-size: 1.8rem;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+        .hidden-gift:hover { transform: scale(1.3); }
+
+        /* Wheel of Wishes */
+        .wheel-box {
+            position: relative;
+            width: 200px;
+            height: 200px;
+            margin: 0 auto;
+        }
+        .wheel {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 5px solid var(--accent-gold);
+            background: conic-gradient(from 0deg, #ff6b8b, #8a2be2, #a8dadc, #ffd700, #ff6b8b);
+            transition: transform 4s cubic-bezier(0.15, 0.99, 0.18, 1);
+        }
+
+        /* Cake & Candles */
+        .cake-container {
+            position: relative;
+            width: 150px;
+            height: 120px;
+            margin: 20px auto;
+        }
+        .cake-layer {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 60px;
+            background: linear-gradient(#ff6b8b, #d81b60);
+            border-radius: 10px 10px 0 0;
+        }
+        .cake-top {
+            position: absolute;
+            bottom: 60px;
+            left: 15px;
+            width: 120px;
+            height: 40px;
+            background: #fff;
+            border-radius: 10px 10px 0 0;
+        }
+        .candle {
+            position: absolute;
+            bottom: 100px;
+            left: 70px;
+            width: 10px;
+            height: 25px;
+            background: var(--accent-gold);
+        }
+        .flame {
+            position: absolute;
+            top: -12px;
+            left: 1px;
+            width: 8px;
+            height: 12px;
+            background: orange;
+            border-radius: 50%;
+            box-shadow: 0 0 8px orange;
+            animation: flicker 0.6s infinite alternate;
+        }
+
+        /* Scratch Card */
+        .scratch-box {
+            position: relative;
+            width: 250px;
+            height: 100px;
+            margin: 0 auto;
+        }
+        .scratch-secret {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: var(--glass-bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            padding: 10px;
+            font-weight: bold;
+            color: var(--accent-gold);
+        }
+        #scratchCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        /* 3D Card Flip */
+        .flip-card {
+            background-color: transparent;
+            width: 240px;
+            height: 160px;
+            perspective: 1000px;
+            margin: 0 auto;
+        }
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.8s;
+            transform-style: preserve-3d;
+            cursor: pointer;
+        }
+        .flip-card.flipped .flip-card-inner { transform: rotateY(180deg); }
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 15px;
+            border: 1px solid var(--glass-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+        }
+        .flip-card-front { background: linear-gradient(135deg, var(--secondary-purple), var(--primary-pink)); }
+        .flip-card-back { background: var(--bg-dark); transform: rotateY(180deg); color: var(--accent-gold); }
+
+        /* HUD / FLOATING CONTROLS */
+        .hud-bar {
+            position: fixed;
+            bottom: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(10px);
+            padding: 8px 20px;
+            border-radius: 30px;
+            border: 1px solid var(--glass-border);
+            display: flex;
+            gap: 12px;
+            z-index: 100;
+            max-width: 95%;
+            overflow-x: auto;
+        }
+
+        .hud-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: transform 0.2s;
+            padding: 5px;
+        }
+        .hud-btn:hover { transform: scale(1.2); }
+
+        /* ANIMATIONS */
+        @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-10px); } 40%, 80% { transform: translateX(10px); } }
+        @keyframes popIn { 0% { transform: scale(0.2); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+        @keyframes flicker { 0% { opacity: 0.8; transform: scale(0.9); } 100% { opacity: 1; transform: scale(1.1); } }
+
+        /* RESPONSIVE DESIGN */
+        @media (max-width: 600px) {
+            .glass-card { padding: 20px; }
+            h1 { font-size: 1.5rem; }
+            p { font-size: 0.95rem; }
+            .btn { padding: 10px 20px; font-size: 0.9rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- BACKGROUND CANVAS FOR PARTICLES & FIREWORKS -->
+    <canvas id="particleCanvas"></canvas>
+
+    <!-- AUDIO ENGINE (SYNTHESIZED NO EXTERNAL FILES NEEDED) -->
+
+    <!-- 1. PASSWORD SCREEN -->
+    <div id="passwordScreen" class="screen active">
+        <div class="glass-card">
+            <div class="lock-icon" id="lockIcon">🔒</div>
+            <h1>Unlock The Magic</h1>
+            <p>A special journey awaits you, Navya. Enter the secret key provided with love.</p>
+            <div class="input-group">
+                <input type="password" id="passwordInput" placeholder="Enter Password..." aria-label="Password">
+                <span class="toggle-pwd" id="togglePwd">👁️</span>
+            </div>
+            <button class="btn" id="unlockBtn">Unlock Surprise ❤️</button>
+            <br>
+            <button class="btn" id="hintBtn" style="background: transparent; border: 1px solid var(--glass-border); font-size: 0.8rem; margin-top: 10px;">Need a Hint?</button>
+            <p id="errorMsg" style="color: #ff4d4d; margin-top: 10px; display: none;"></p>
+        </div>
+    </div>
+
+    <!-- 2. LOADING COUNTDOWN SCREEN -->
+    <div id="loadingScreen" class="screen">
+        <div class="glass-card">
+            <p>Someone has something very special waiting for you...</p>
+            <div class="countdown-num" id="countdown">5</div>
+            <p style="color: var(--accent-gold); font-size: 0.9rem;">Preparing Magic Particles...</p>
+        </div>
+    </div>
+
+    <!-- 3. WELCOME SCREEN -->
+    <div id="welcomeScreen" class="screen">
+        <div class="glass-card">
+            <h1>🎉 HAPPY BIRTHDAY NAVYA 🎉</h1>
+            <p id="typingText" style="min-height: 50px; font-weight: 500;"></p>
+            <button class="btn" id="startJourneyBtn">❤️ Begin The Surprise ❤️</button>
+        </div>
+    </div>
+
+    <!-- 4. SURPRISE JOURNEY SCREEN (20 STEP SEQUENTIAL) -->
+    <div id="journeyScreen" class="screen">
+        <div class="journey-container">
+            
+            <!-- Step 1: Letter -->
+            <div class="journey-step active-step" id="step1">
+                <div class="glass-card">
+                    <h2>1️⃣ An Emotional Birthday Letter</h2>
+                    <p>Dear Navya, Every single day you bring so much warmth, brightness, and pure magic into the world. Today is all about celebrating YOU!</p>
+                    <button class="btn" onclick="nextStep(2)">Open Secret Door 🚪</button>
+                </div>
+            </div>
+
+            <!-- Step 2: Secret Door -->
+            <div class="journey-step" id="step2">
+                <div class="glass-card">
+                    <h2>2️⃣ The Secret Door</h2>
+                    <p>Knock on the door to see what's hidden behind it!</p>
+                    <div style="font-size: 4rem; cursor: pointer; margin: 15px;" onclick="unlockDoor(this)">🚪</div>
+                </div>
+            </div>
+
+            <!-- Step 3: Treasure Chest -->
+            <div class="journey-step" id="step3">
+                <div class="glass-card">
+                    <h2>3️⃣ Treasure Chest</h2>
+                    <p>Tap the chest to unlock glowing treasures!</p>
+                    <div style="font-size: 4rem; cursor: pointer; margin: 15px;" onclick="openChest(this)">🏴‍☠️</div>
+                </div>
+            </div>
+
+            <!-- Step 4: Magic Mirror -->
+            <div class="journey-step" id="step4">
+                <div class="glass-card">
+                    <h2>4️⃣ Magic Mirror</h2>
+                    <p>Mirror, mirror on the wall... who is the most wonderful person of all?</p>
+                    <button class="btn" onclick="revealMirror(this)">Look into Mirror 🪞</button>
+                    <p id="mirrorText" style="margin-top: 10px; color: var(--accent-gold); display: none;">Navya, without a single doubt! ✨</p>
+                </div>
+            </div>
+
+            <!-- Step 5: Fortune Cookie -->
+            <div class="journey-step" id="step5">
+                <div class="glass-card">
+                    <h2>5️⃣ Fortune Cookie</h2>
+                    <p>Crack open your birthday fortune!</p>
+                    <div style="font-size: 3.5rem; cursor: pointer; margin: 10px;" onclick="breakFortune(this)">🥠</div>
+                    <p id="fortuneText" style="color: var(--soft-blue); display: none;"></p>
+                </div>
+            </div>
+
+            <!-- Step 6: Lucky Number -->
+            <div class="journey-step" id="step6">
+                <div class="glass-card">
+                    <h2>6️⃣ Lucky Number Generator</h2>
+                    <p>Discover your lucky number for this new year of life!</p>
+                    <h1 id="luckyNumDisplay">?</h1>
+                    <button class="btn" onclick="genLuckyNum()">Generate Number 🎲</button>
+                </div>
+            </div>
+
+            <!-- Step 7: Lucky Dice -->
+            <div class="journey-step" id="step7">
+                <div class="glass-card">
+                    <h2>7️⃣ Lucky Dice Roll</h2>
+                    <p>Roll a double to unlock your blessing!</p>
+                    <div style="font-size: 3rem; margin: 10px;" id="diceDisplay">🎲 🎲</div>
+                    <button class="btn" onclick="rollDice()">Roll Dice</button>
+                </div>
+            </div>
+
+            <!-- Step 8: Wish Jar -->
+            <div class="journey-step" id="step8">
+                <div class="glass-card">
+                    <h2>8️⃣ The Wish Jar</h2>
+                    <p>Type a secret wish to lock it inside the magical jar forever.</p>
+                    <input type="text" id="wishInput" style="width: 80%; padding: 8px; border-radius: 15px; border: 1px solid var(--glass-border); background: rgba(0,0,0,0.4); color: white; text-align: center;" placeholder="Your wish...">
+                    <br><br>
+                    <button class="btn" onclick="saveWish()">Seal Wish 🫙</button>
+                </div>
+            </div>
+
+            <!-- Step 9: Magic Crystal Ball -->
+            <div class="journey-step" id="step9">
+                <div class="glass-card">
+                    <h2>9️⃣ Magic Crystal Ball</h2>
+                    <p>Ask the crystal ball about your future year!</p>
+                    <div style="font-size: 4rem; cursor: pointer;" onclick="readCrystalBall(this)">🔮</div>
+                    <p id="crystalText" style="color: var(--accent-gold); margin-top: 10px;"></p>
+                </div>
+            </div>
+
+            <!-- Step 10: Dream Tree -->
+            <div class="journey-step" id="step10">
+                <div class="glass-card">
+                    <h2>🔟 The Dream Tree</h2>
+                    <p>Water the tree to watch your dreams bloom!</p>
+                    <div style="font-size: 4rem; cursor: pointer;" onclick="growTree(this)">🌱</div>
+                    <p id="treeText"></p>
+                </div>
+            </div>
+
+            <!-- Step 11: Wish Clouds -->
+            <div class="journey-step" id="step11">
+                <div class="glass-card">
+                    <h2>11️⃣ Floating Wish Clouds</h2>
+                    <p>Catch a passing cloud!</p>
+                    <div style="font-size: 3.5rem; cursor: pointer;" onclick="catchCloud(this)">☁️</div>
+                </div>
+            </div>
+
+            <!-- Step 12: Balloon Pop Game -->
+            <div class="journey-step" id="step12">
+                <div class="glass-card">
+               
